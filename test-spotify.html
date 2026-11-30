@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sillon · test Spotify</title>
+<style>
+body{margin:0;background:#0d0d0f;color:#ece7e1;font:16px/1.5 system-ui,sans-serif;padding:20px;max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 6px}
+p{margin:6px 0;color:#bdb7b0}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid #333;background:#16161a;color:#ece7e1;box-sizing:border-box}
+button{font:inherit;font-weight:600;min-height:46px;padding:0 18px;border-radius:999px;border:0;background:#e0432b;color:#fff;margin:8px 8px 0 0}
+button.alt{background:#2a2a2e}
+.box{background:#16161a;border:1px solid #2a2a2e;border-radius:12px;padding:12px;margin-top:10px;font-variant-numeric:tabular-nums}
+.ok{color:#7dff9b}.ko{color:#ff8a7a}
+#emb{margin-top:12px}
+ol{padding-left:20px;font-size:14px;color:#bdb7b0}
+</style>
+</head>
+<body>
+<h1>Test Spotify pour Sillon</h1>
+<p>Page de test, à ouvrir sur le téléphone. Rien n'est enregistré.</p>
+
+<h2>1. Le son en entier ?</h2>
+<p>Dans l'appli Spotify, ouvre un album, touche Partager puis « Copier le lien ». Colle-le ici.</p>
+<input id="url" placeholder="https://open.spotify.com/album/…" inputmode="url" autocomplete="off">
+<button id="load">Charger l'album</button>
+<div id="emb"><div id="spot"></div></div>
+<div class="box" id="state">Pas encore chargé.</div>
+<p>Lance un morceau dans le lecteur. Regarde la <b>durée</b> affichée ci-dessus : si elle fait environ 30 secondes, Spotify ne te reconnaît pas et ne donne qu'un extrait. Si c'est la vraie durée du morceau, c'est gagné.</p>
+<button class="alt" id="pp">Lecture / pause depuis la page</button>
+<button class="alt" id="sk">Avancer à 1:30</button>
+<p>Ces deux boutons vérifient que Sillon pourra piloter le lecteur depuis la platine.</p>
+
+<h2>2. Les disques de ton frère sur Spotify ?</h2>
+<p>Je prends ses 20 derniers disques Discogs et je cherche un lien Spotify pour chacun dans MusicBrainz. Ça prend environ une minute.</p>
+<button id="mb">Lancer la recherche</button>
+<div class="box" id="mbres">Pas encore lancé.</div>
+<ol id="mblist"></ol>
+
+<script>
+const $=s=>document.querySelector(s);
+const fmt=ms=>{const s=Math.round((ms||0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let API=null,ctrl=null,last=null;
+window.onSpotifyIframeApiReady=a=>{API=a;$('#state').textContent='Lecteur Spotify prêt. Colle un lien d\'album.'};
+const sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;
+sc.onerror=()=>{$('#state').innerHTML='<span class="ko">Impossible de charger le lecteur Spotify.</span>'};document.body.appendChild(sc);
+$('#load').onclick=()=>{const m=/open\.spotify\.com\/(?:intl-[a-z]+\/)?(album|playlist|track)\/([A-Za-z0-9]+)/.exec($('#url').value);
+  if(!m){$('#state').innerHTML='<span class="ko">Ce n\'est pas un lien Spotify d\'album.</span>';return}
+  if(!API){$('#state').textContent='Le lecteur Spotify charge encore, réessaie dans 2 secondes.';return}
+  const uri='spotify:'+m[1]+':'+m[2];
+  if(ctrl){ctrl.loadUri(uri);return}
+  API.createController($('#spot'),{uri,width:'100%',height:352},c=>{ctrl=c;
+    c.addListener('playback_update',e=>{const d=e.data;last=d;
+      const short=d.duration>0&&d.duration<=31000;
+      $('#state').innerHTML=`Position ${fmt(d.position)} · Durée <b class="${short?'ko':'ok'}">${fmt(d.duration)}</b> · ${d.isPaused?'en pause':'en lecture'}`+
+        (d.duration>0?(short?'<br><span class="ko">≈ 30 s : extrait seulement.</span>':'<br><span class="ok">Morceau entier.</span>'):'')});
+    $('#state').textContent='Album chargé. Lance un morceau dans le lecteur.'})};
+$('#pp').onclick=()=>{if(ctrl)ctrl.togglePlay()};
+$('#sk').onclick=()=>{if(ctrl)ctrl.seek(90)};
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function mbget(u){for(let k=0;k<3;k++){const r=await fetch(u,{headers:{Accept:'application/json'}});if(r.status===503){await sleep(2000);continue}if(r.status===404)return null;if(!r.ok)throw new Error('MusicBrainz '+r.status);return r.json()}return null}
+const spot=rels=>{const x=(rels||[]).find(r=>r.url&&/open\.spotify\.com\/album\//.test(r.url.resource));return x?x.url.resource:null};
+$('#mb').onclick=async()=>{const b=$('#mb');b.disabled=true;$('#mblist').innerHTML='';
+  try{$('#mbres').textContent='Lecture de la collection Discogs…';
+    const j=await(await fetch('https://api.discogs.com/users/Smnchvl/collection/folders/0/releases?per_page=20&sort=added&sort_order=desc')).json();
+    const rel=j.releases||[];let found=0,n=0;
+    for(const r of rel){n++;const bi=r.basic_information,name=(bi.artists||[]).map(a=>a.name).join(', ')+' · '+bi.title;
+      $('#mbres').textContent=`Recherche ${n} / ${rel.length}… (${found} trouvés)`;let link=null,how='';
+      try{const u=await mbget('https://musicbrainz.org/ws/2/url?resource='+encodeURIComponent('https://www.discogs.com/release/'+bi.id)+'&inc=release-rels&fmt=json');await sleep(1100);
+        const mbr=u&&(u.relations||[]).find(x=>x.release);
+        if(mbr){const R=await mbget('https://musicbrainz.org/ws/2/release/'+mbr.release.id+'?inc=url-rels+release-groups&fmt=json');await sleep(1100);
+          link=spot(R&&R.relations);how='pressage exact';
+          if(!link&&R&&R['release-group']){const G=await mbget('https://musicbrainz.org/ws/2/release?release-group='+R['release-group'].id+'&inc=url-rels&limit=50&fmt=json');await sleep(1100);
+            for(const x of(G&&G.releases)||[]){link=spot(x.relations);if(link){how='autre édition';break}}}}
+        else how='pas dans MusicBrainz'}
+      catch(e){how='erreur : '+e.message}
+      if(link)found++;
+      const li=document.createElement('li');li.innerHTML=(link?'<span class="ok">✓</span> ':'<span class="ko">✗</span> ')+name.replace(/</g,'&lt;')+' <small>('+(link?how:how||'pas de lien Spotify')+')</small>';$('#mblist').appendChild(li)}
+    $('#mbres').innerHTML=`<b>${found} disques sur ${rel.length}</b> retrouvés automatiquement sur Spotify.`}
+  catch(e){$('#mbres').innerHTML='<span class="ko">Échec : '+String(e.message||e).replace(/</g,'&lt;')+'</span>'}
+  b.disabled=false};
+</script>
+</body>
+</html>
