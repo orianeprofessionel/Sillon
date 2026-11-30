@@ -502,6 +502,7 @@ function spGo(p){if(!spC||!buf||!buf.sp)return;const[i,t]=spAt(p);
     else if(i!==spIdx){spTarget=i;spTargetT=t;spC.resume();spStep()}
     else{spGuard=performance.now();spC.seek(t);spC.resume()}}catch(e){}
   spIntent=true;showTrack()}
+window.sillonDebug=()=>({spIdx,spTarget,spTargetT,spIntent,spStarted,spLast,spPrevDur,pos,motor,down,lifted,hold,armDrag,dur:buf&&buf.duration,sp:!!(buf&&buf.sp)});
 function spPause(){if(spC&&spIntent){try{spC.pause()}catch(e){}}spIntent=false}
 function spTick(){if(!buf||!buf.sp)return;const want=down&&!lifted&&!hold&&!armDrag&&motor&&pos<buf.duration;
   if(want&&(spSeekReq!=null||!spIntent)){spGo(spSeekReq!=null?spSeekReq:pos);spSeekReq=null}else if(!want&&spIntent)spPause();
