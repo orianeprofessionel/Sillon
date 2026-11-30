@@ -79,6 +79,8 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .pbar{height:4px;background:var(--line);border-radius:4px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--acc)}
 input[type=file]{font:inherit;font-size:14px;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.cov{transition:none}}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;align-content:start}.meta dt{color:var(--mut);font-size:13px;padding-top:2px}.meta dd{margin:0}
+details.set{margin-top:36px;border-top:1px solid var(--line);padding-top:14px}details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
 <body>
@@ -89,19 +91,26 @@ input[type=file]{font:inherit;font-size:14px;color:var(--ink)}
 
 <section class="view" id="vC">
   <div class="bar1">
-    <button class="btn on" id="snap">Photo du disque</button>
-    <button class="btn" id="manual">Ajouter à la main</button>
-    <input type="file" id="snapFile" accept="image/*" hidden>
+    <button class="btn on" id="refresh">Actualiser</button>
+    <a class="btn" href="https://www.discogs.com/fr/search/?type=release" target="_blank" rel="noopener">Ajouter un disque sur Discogs</a>
   </div>
   <p class="stats" id="stats">Chargement de la collection…</p>
-  <p class="note">Sur téléphone, « Photo du disque » propose l'appareil photo ou tes photos. Sur ordinateur, choisis une photo déjà prise.</p>
   <p class="note" id="mode"></p>
   <div class="tools">
-    <input type="search" id="q" placeholder="Chercher un artiste, un titre, un label…" aria-label="Chercher">
-    <select id="sort" aria-label="Trier"><option value="recent">Ajout récent</option><option value="artist">Artiste A à Z</option><option value="year">Année</option><option value="value">Valeur</option></select>
-    <label class="chk" id="mineWrap" hidden><input type="checkbox" id="mine"> Seulement les miens</label>
+    <input type="search" id="q" placeholder="Chercher un artiste, un titre, un label, un style…" aria-label="Chercher">
+    <select id="genre" aria-label="Genre"><option value="">Tous les genres</option></select>
+    <select id="sort" aria-label="Trier"><option value="recent">Ajout récent</option><option value="artist">Artiste A à Z</option><option value="year">Année</option><option value="label">Label</option></select>
   </div>
   <div class="grid" id="grid"></div>
+  <details class="set">
+    <summary>Réglages</summary>
+    <div class="fields" style="margin-top:12px">
+      <label class="f">Nom d'utilisateur Discogs<input type="text" id="su" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="f">Jeton personnel (seulement si la collection est privée)<input type="password" id="st" autocomplete="off"></label>
+      <p class="note w">Le jeton reste dans ce navigateur. Il se crée sur Discogs, dans Paramètres puis Développeurs.</p>
+      <div class="w"><button class="btn" id="sSave">Enregistrer et recharger</button></div>
+    </div>
+  </details>
 </section>
 
 <section class="view" id="vP" hidden>
@@ -131,38 +140,14 @@ input[type=file]{font:inherit;font-size:14px;color:var(--ink)}
 
 <div class="ov" id="ov" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="edH">
-    <h2 id="edH">Nouveau disque</h2>
-    <div>
-      <div class="ph-big" id="edPh">Pas de photo</div>
-      <div class="bar1" style="margin-top:10px">
-        <button class="btn" id="edPhoto">Changer la photo</button>
-        <button class="btn" id="edId">Identifier</button>
-      </div>
-      <input type="file" id="edFile" accept="image/*" hidden>
-      <p id="idStatus" aria-live="polite"></p>
-    </div>
-    <div class="fields">
-      <label class="f">Artiste<input type="text" id="e_artist"></label>
-      <label class="f">Titre<input type="text" id="e_title"></label>
-      <label class="f">Année<input type="number" id="e_year" inputmode="numeric"></label>
-      <label class="f">Format<input type="text" id="e_format" placeholder="LP, 2xLP, 45T…"></label>
-      <label class="f">Label<input type="text" id="e_label"></label>
-      <label class="f">N° de catalogue<input type="text" id="e_catno"></label>
-      <label class="f">Pays<input type="text" id="e_country"></label>
-      <label class="f">Code-barres<input type="text" id="e_barcode" inputmode="numeric"></label>
-      <label class="f">État<select id="e_cond"><option value="">Non précisé</option><option>Neuf scellé</option><option>Mint</option><option>Near Mint</option><option>VG+</option><option>VG</option><option>G</option></select></label>
-      <label class="f">Valeur estimée (€)<input type="number" id="e_value" min="0" step="1" inputmode="decimal"></label>
-      <div class="f w"><span>Couleur du vinyle</span><div class="sw" id="sw"></div></div>
-      <label class="f w">Notes<textarea id="e_notes" rows="2"></textarea></label>
-      <p class="note w" id="edBy"></p>
-    </div>
+    <h2 id="edH">Fiche du disque</h2>
+    <div><div class="ph-big" id="edPh">Pas de pochette</div></div>
+    <dl class="meta" id="meta"></dl>
     <div class="acts">
-      <button class="btn del" id="edDel">Supprimer</button>
       <a class="btn" id="edDg" target="_blank" rel="noopener">Voir sur Discogs</a>
-      <button class="btn" id="edPlay">Sur la platine</button>
       <span class="sp"></span>
-      <button class="btn" id="edCancel">Annuler</button>
-      <button class="btn on" id="edSave">Enregistrer</button>
+      <button class="btn" id="edCancel">Fermer</button>
+      <button class="btn on" id="edPlay">Sur la platine</button>
     </div>
   </div>
 </div>
@@ -179,119 +164,77 @@ const eur=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maxi
 const VINYL={noir:['#0c0c0d',1],rouge:['#a3161b',.82],ambre:['#c27512',.8],bleu:['#1c3f94',.85],cristal:['#cfd6dc',.35]};
 const labelPair=r=>r.demo?LABELS[0]:LABELS[Math.abs(hash(r.id))%LABELS.length];
 const labelColor=r=>labelPair(r)[0];
-const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)?s:null;
-const FIELDS=['artist','title','year','format','label','catno','country','barcode','cond','value','notes'];
 const DEMO={id:'demo',title:'Boucle du dimanche',artist:'Disque de démo',vinyl:'noir',img:null,demo:true};
 
-/* ================= données ================= */
-const S={mode:'local',list:[],db:null,user:null,sample:null,me:null,names:{}};
+/* ================= données (Discogs) ================= */
+const S={list:[],user:'Smnchvl',token:''};
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 let idbP=null;
 try{idbP=new Promise((res,rej)=>{const q=indexedDB.open('sillon',2);q.onupgradeneeded=()=>{const d=q.result;
   if(!d.objectStoreNames.contains('vinyles'))d.createObjectStore('vinyles',{keyPath:'id'});if(!d.objectStoreNames.contains('audio'))d.createObjectStore('audio')};
   q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){}
 async function tx(store,mode,fn){const d=await idbP;return new Promise((res,rej)=>{const t=d.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
-const str=(v,n=120)=>v==null?'':String(v).slice(0,n);
-function norm(id,d){d=d||{};const o={id};FIELDS.forEach(k=>o[k]=str(d[k],k==='notes'?600:120));
-  o.vinyl=VINYL[d.vinyl]?d.vinyl:'noir';o.img=okImg(d.img);o.addedBy=str(d.addedBy,80);o.addedAt=Number(d.addedAt)||0;return o}
-async function loadLocal(){try{S.list=((await tx('vinyles','readonly',s=>s.getAll()))||[]).map(d=>norm(d.id,d))}catch(e){S.list=[]}render()}
-function subscribe(){
-  const t=setTimeout(()=>{$('#stats').textContent='La collection ne répond pas pour l\'instant. Les données affichées peuvent être anciennes.'},10000);
-  S.db.collection('vinyles').onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(t);S.list=snap.docs.map(d=>norm(d.id,d.data()));render();names()},
-    e=>{clearTimeout(t);$('#mode').textContent='La collection partagée n\'est plus joignable. Recharge la page plus tard.'});
-}
-async function names(){if(!S.user)return;const ids=[...new Set(S.list.map(r=>r.addedBy).filter(Boolean))];if(!ids.length)return;
-  try{const p=await S.user.profiles(ids);ids.forEach(i=>S.names[i]=(p&&p[i]&&p[i].name)||'')}catch(e){}}
-async function saveRec(rec){
-  if(S.mode==='db'){try{await S.db.collection('vinyles').doc(rec.id).set(rec);return true}
-    catch(e){alertMsg(e.code==='quota_exceeded'?'La collection partagée est pleine.':e.code==='invalid_argument'?'Tu n\'as pas le droit de modifier cette collection, ou la photo est trop lourde.':'Enregistrement impossible pour l\'instant. Réessaie.');return false}}
-  try{await tx('vinyles','readwrite',s=>s.put(rec));await loadLocal();return true}catch(e){alertMsg('Enregistrement impossible sur cet appareil.');return false}}
-async function delRec(id){if(S.mode==='db'){try{await S.db.collection('vinyles').doc(id).delete()}catch(e){alertMsg('Suppression impossible.')}}
-  else{try{await tx('vinyles','readwrite',s=>s.delete(id))}catch(e){}await loadLocal()}
-  try{await tx('audio','readwrite',s=>s.delete(id))}catch(e){}}
-function alertMsg(m){$('#idStatus').textContent=m;$('#idStatus').classList.remove('ok')}
+const str=(v,n=160)=>v==null?'':String(v).slice(0,n);
+const okImg=s=>typeof s==='string'&&/^https:\/\/i\.discogs\.com\//.test(s)?s:null;
+const clean=n=>str(n).replace(/\s\(\d+\)$/,'');
+const artistOf=a=>(a||[]).map((x,i,arr)=>clean(x.anv||x.name)+(i<arr.length-1?(!x.join||x.join===','?', ':' '+x.join+' '):'')).join('');
+function formatOf(fs){const v=(fs||[]).find(f=>f.name==='Vinyl')||(fs||[])[0];if(!v)return'';const d=v.descriptions||[];
+  const k=['LP','EP','12"','10"','7"','Single'].find(x=>d.includes(x))||v.name;return(+v.qty>1?v.qty+'x':'')+k}
+function vinylOf(fs){const t=(fs||[]).map(f=>(f.text||'')+' '+(f.descriptions||[]).join(' ')).join(' ').toLowerCase();
+  return /clear|transparent|crystal/.test(t)?'cristal':/\bred\b|rouge/.test(t)?'rouge':/yellow|orange|amber|gold|jaune/.test(t)?'ambre':/blue|bleu/.test(t)?'bleu':'noir'}
+const rpmOf=fs=>(fs||[]).some(f=>(f.descriptions||[]).some(d=>d==='45 RPM'||d==='7"'))?45:33;
+function mapRel(r){const b=r.basic_information||{},l=(b.labels||[])[0]||{};
+  return{id:'d'+r.instance_id,rid:b.id,title:str(b.title),artist:artistOf(b.artists),year:b.year||'',label:clean(l.name),catno:str(l.catno),
+    format:formatOf(b.formats),vinyl:vinylOf(b.formats),rpm:rpmOf(b.formats),img:okImg(b.cover_image),
+    genres:(b.genres||[]).map(String),styles:(b.styles||[]).map(String),addedAt:Date.parse(r.date_added)||0}}
+async function fetchAll(){const out=[];let page=1,pages=1;
+  do{const u='https://api.discogs.com/users/'+encodeURIComponent(S.user)+'/collection/folders/0/releases?per_page=100&sort=added&sort_order=desc&page='+page+(S.token?'&token='+encodeURIComponent(S.token):'');
+    const r=await fetch(u);if(!r.ok)throw{status:r.status};const j=await r.json();
+    pages=(j.pagination&&j.pagination.pages)||1;(j.releases||[]).forEach(x=>out.push(mapRel(x)));page++}
+  while(page<=pages&&page<=60);return out}
+let busy=false;
+async function refresh(){if(busy)return;busy=true;$('#refresh').disabled=true;$('#mode').textContent='Mise à jour depuis Discogs…';
+  try{S.list=await fetchAll();LS('sillon.cache',JSON.stringify({user:S.user,list:S.list}));
+    $('#mode').textContent='Collection Discogs de '+S.user+'. Pour ajouter un disque, ajoute-le sur Discogs puis appuie sur Actualiser.';render()}
+  catch(e){const s=e&&e.status;
+    $('#mode').textContent=(s===401||s===403?'Cette collection est privée. Ajoute un jeton dans les réglages, en bas de page.':
+      s===404?'Utilisateur Discogs introuvable. Vérifie le nom dans les réglages, en bas de page.':
+      s===429?'Discogs limite le nombre d\'appels. Réessaie dans une minute.':
+      'Discogs ne répond pas.')+(S.list.length?' Les disques affichés viennent de la dernière mise à jour.':'');
+    render()}
+  finally{busy=false;$('#refresh').disabled=false}}
+$('#refresh').onclick=refresh;
+$('#sSave').onclick=()=>{S.user=$('#su').value.trim()||'Smnchvl';S.token=$('#st').value.trim();LS('sillon.user',S.user);LS('sillon.token',S.token||null);
+  S.list=[];LS('sillon.cache',null);render();refresh()};
 
 /* ================= collection ================= */
+function fillGenres(){const g=$('#genre'),v=g.value,all=[...new Set(S.list.flatMap(r=>r.genres))].sort((a,b)=>a.localeCompare(b,'fr'));
+  g.innerHTML='<option value="">Tous les genres</option>'+all.map(x=>`<option>${esc(x)}</option>`).join('');g.value=all.includes(v)?v:''}
 function render(){
-  const q=$('#q').value.trim().toLowerCase(),so=$('#sort').value,mine=$('#mine').checked&&S.me;
-  let rows=S.list.filter(r=>(!mine||r.addedBy===S.me)&&[r.artist,r.title,r.label,r.catno,r.year].join(' ').toLowerCase().includes(q));
-  const by={recent:(a,b)=>b.addedAt-a.addedAt,artist:(a,b)=>(a.artist||'').localeCompare(b.artist||'','fr'),year:(a,b)=>(+a.year||9999)-(+b.year||9999),value:(a,b)=>(+b.value||0)-(+a.value||0)};
-  rows.sort(by[so]);
-  const tot=S.list.reduce((s,r)=>s+(+r.value||0),0),n=S.list.length;
-  $('#stats').innerHTML=`<b>${n}</b> disque${n>1?'s':''}${tot?` · valeur estimée <b>${esc(eur(tot))}</b>`:''}`;
-  $('#grid').innerHTML=rows.map(r=>`<button class="card" data-id="${esc(r.id)}"><span class="cov">${r.img?`<img src="${r.img}" alt="" loading="lazy">`:`<span class="ph" style="--v:${VINYL[r.vinyl][0]};--l:${labelColor(r)}"><i></i></span>`}</span>
-    <span><b>${esc(r.title||'Sans titre')}</b><small>${esc(r.artist||'Artiste inconnu')}</small><small>${esc([r.year,r.label].filter(Boolean).join(' · '))}</small></span></button>`).join('')
-    ||`<p class="empty">${n?'Aucun disque ne correspond.':'Aucun disque pour l\'instant. Ajoute la photo de ta première pochette.'}</p>`;
-  fillPick();
-}
-$('#q').oninput=render;$('#sort').onchange=render;$('#mine').onchange=render;
+  const q=$('#q').value.trim().toLowerCase(),so=$('#sort').value,ge=$('#genre').value;
+  const rows=S.list.filter(r=>(!ge||r.genres.includes(ge))&&[r.artist,r.title,r.label,r.catno,r.year,r.styles.join(' ')].join(' ').toLowerCase().includes(q));
+  const by={recent:(a,b)=>b.addedAt-a.addedAt,artist:(a,b)=>a.artist.localeCompare(b.artist,'fr'),year:(a,b)=>(+a.year||9999)-(+b.year||9999),label:(a,b)=>a.label.localeCompare(b.label,'fr')};
+  rows.sort(by[so]);const n=S.list.length,na=new Set(S.list.map(r=>r.artist)).size;
+  $('#stats').innerHTML=n?`<b>${n}</b> disque${n>1?'s':''} · <b>${na}</b> artiste${na>1?'s':''}`:(busy?'Chargement de la collection…':'Aucun disque');
+  $('#grid').innerHTML=rows.map(r=>`<button class="card" data-id="${esc(r.id)}"><span class="cov">${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy">`:`<span class="ph" style="--v:${VINYL[r.vinyl][0]};--l:${labelColor(r)}"><i></i></span>`}</span>
+    <span><b>${esc(r.title||'Sans titre')}</b><small>${esc(r.artist||'Artiste inconnu')}</small><small>${esc([r.year,r.format].filter(Boolean).join(' · '))}</small></span></button>`).join('')
+    ||`<p class="empty">${n?'Aucun disque ne correspond.':''}</p>`;
+  fillGenres();fillPick()}
+$('#q').oninput=render;$('#sort').onchange=render;$('#genre').onchange=render;
 $('#grid').onclick=e=>{const c=e.target.closest('.card');if(!c)return;const r=S.list.find(x=>x.id===c.dataset.id);if(r)openEd(r)};
 
-/* ================= photos ================= */
-async function shrink(file,size,q){const bm=await createImageBitmap(file),k=Math.min(1,size/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
-  c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c}
-async function cover(file){const bm=await createImageBitmap(file),s=320,c=document.createElement('canvas');c.width=c.height=s;
-  const k=Math.max(s/bm.width,s/bm.height);c.getContext('2d').drawImage(bm,(s-bm.width*k)/2,(s-bm.height*k)/2,bm.width*k,bm.height*k);return c.toDataURL('image/jpeg',.8)}
-
-/* ================= éditeur ================= */
-let ed=null,edBlob=null,edImg=null;
-$('#sw').innerHTML=Object.entries(VINYL).map(([k,[c]])=>`<label title="${k}"><input type="radio" name="vinyl" value="${k}" aria-label="${k}"><span style="--c:${c}"></span></label>`).join('');
-function dgUrl(){const v=k=>$('#e_'+k).value.trim();const q=v('barcode')||[v('artist'),v('title'),v('catno')].filter(Boolean).join(' ');
-  return 'https://www.discogs.com/fr/search/?type=release&q='+encodeURIComponent(q)}
-function refreshDg(){const a=$('#edDg');a.href=dgUrl();a.style.visibility=($('#e_artist').value+$('#e_title').value+$('#e_barcode').value).trim()?'visible':'hidden'}
-FIELDS.forEach(k=>$('#e_'+k).addEventListener('input',refreshDg));
-function setPh(){$('#edPh').innerHTML=edImg?`<img src="${edImg}" alt="Photo du disque">`:'Pas de photo';$('#edId').disabled=!edBlob||!S.sample}
-function openEd(rec,photo){
-  ed=rec||null;edImg=rec?rec.img:(photo&&photo.img)||null;edBlob=(photo&&photo.blob)||null;
-  $('#edH').textContent=rec?'Fiche du disque':'Nouveau disque';
-  FIELDS.forEach(k=>$('#e_'+k).value=rec?rec[k]:'');
-  ($('[name=vinyl][value='+(rec?rec.vinyl:'noir')+']')).checked=true;
-  $('#edDel').hidden=!rec;$('#edPlay').hidden=!rec;$('#edDel').classList.remove('arm');$('#edDel').textContent='Supprimer';
-  $('#edBy').textContent=rec&&rec.addedBy&&S.names[rec.addedBy]?'Ajouté par '+S.names[rec.addedBy]:'';
-  $('#idStatus').textContent='';setPh();refreshDg();$('#ov').hidden=false;
-  if(edBlob)identify();else(rec?$('#e_artist'):$('#edPhoto')).focus();
-}
+/* ================= fiche ================= */
+let ed=null;
+function openEd(r){ed=r;
+  $('#edPh').innerHTML=r.img?`<img src="${esc(r.img)}" alt="Pochette">`:'Pas de pochette';
+  const rows=[['Artiste',r.artist],['Titre',r.title],['Année',r.year],['Format',r.format],['Label',r.label],['N° de catalogue',r.catno],
+    ['Genres',r.genres.join(', ')],['Styles',r.styles.join(', ')],['Ajouté le',r.addedAt?new Date(r.addedAt).toLocaleDateString('fr-FR'):'']];
+  $('#meta').innerHTML=rows.filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('#edDg').href='https://www.discogs.com/fr/release/'+encodeURIComponent(r.rid);$('#ov').hidden=false;$('#edPlay').focus()}
 const closeEd=()=>{$('#ov').hidden=true;ed=null};
 $('#edCancel').onclick=closeEd;$('#ov').onclick=e=>{if(e.target.id==='ov')closeEd()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeEd()});
-$('#snap').onclick=()=>$('#snapFile').click();$('#manual').onclick=()=>openEd(null);$('#edPhoto').onclick=()=>$('#edFile').click();
-async function takePhoto(f){if(!f)return null;try{const c=await shrink(f,900);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return{blob,img:await cover(f)}}catch(e){return null}}
-$('#snapFile').onchange=async e=>{const p=await takePhoto(e.target.files[0]);e.target.value='';if(p)openEd(null,p)};
-$('#edFile').onchange=async e=>{const p=await takePhoto(e.target.files[0]);e.target.value='';if(!p)return;edImg=p.img;edBlob=p.blob;setPh();identify()};
-$('#edId').onclick=identify;
-const PROMPT=`Tu identifies un disque vinyle à partir d'une photo (pochette, rond central du disque ou dos avec code-barres).
-Réponds uniquement avec un objet JSON, sans texte autour, avec ces clés :
-artist, title, year (nombre ou null), format (ex. "LP", "2xLP", "45T", "EP"), label, catno, country, barcode, confidence ("haute", "moyenne" ou "faible"), note.
-Règles : ne devine jamais. Mets null pour tout ce que tu ne lis pas sur la photo ou ne reconnais pas avec certitude.
-Le numéro de catalogue (catno) et le code-barres doivent être lus sur la photo, jamais déduits.
-L'année : seulement si elle est lisible ou si tu es certain de l'édition ; sinon l'année de sortie originale de l'album, et dis-le dans note.
-note : une phrase courte en français qui dit ce qui est lu et ce qui reste incertain (par exemple le pressage exact).`;
-async function ask(opts){if(typeof S.sample.json==='function')return S.sample.json(PROMPT,opts);
-  const r=await S.sample(PROMPT,opts),t=r.text||'';return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
-let idBusy=false;
-async function identify(){
-  const st=$('#idStatus');st.classList.remove('ok');
-  if(!S.sample){st.textContent='L\'identification automatique n\'est pas disponible ici. Remplis les champs à la main.';return}
-  if(!edBlob||idBusy)return;idBusy=true;$('#edId').disabled=true;st.textContent='Claude regarde la photo…';
-  try{const lim=await S.sample.limits().catch(()=>null);if(lim&&lim.images===false)throw{code:'no_images'};
-    const r=await ask({images:[edBlob],modelTier:'default'});
-    if(!r||typeof r!=='object')throw{code:'bad'};
-    ['artist','title','year','format','label','catno','country','barcode'].forEach(k=>{if(r[k]!=null&&r[k]!==''&&!$('#e_'+k).value)$('#e_'+k).value=str(r[k])});
-    st.textContent=(r.confidence?'Confiance '+str(r.confidence,20)+'. ':'')+str(r.note,300)+' Vérifie avant d\'enregistrer.';st.classList.add('ok');refreshDg()}
-  catch(e){st.textContent=e&&e.code==='rate_limited'?'Trop de demandes. Réessaie dans un moment.':e&&(e.code==='not_granted'||e.code==='no_images')?'Identification indisponible. Remplis les champs à la main.':'Je n\'ai pas pu identifier ce disque. Remplis les champs à la main.'}
-  finally{idBusy=false;$('#edId').disabled=!edBlob||!S.sample}
-}
-$('#edSave').onclick=async()=>{
-  const v={};FIELDS.forEach(k=>v[k]=$('#e_'+k).value.trim());
-  if(!v.artist&&!v.title){$('#idStatus').textContent='Indique au moins un artiste ou un titre.';return}
-  const rec=Object.assign({},ed||{id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),addedBy:S.me||'',addedAt:Date.now()},v,
-    {vinyl:$('[name=vinyl]:checked').value,img:edImg||null});
-  $('#edSave').disabled=true;const ok=await saveRec(rec);$('#edSave').disabled=false;
-  if(ok){closeEd();if(S.mode==='db'){const i=S.list.findIndex(r=>r.id===rec.id);i<0?S.list.unshift(norm(rec.id,rec)):S.list[i]=norm(rec.id,rec);render()}}
-};
-$('#edDel').onclick=async()=>{const b=$('#edDel');if(!ed)return;
-  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmer la suppression';return}
-  const id=ed.id;closeEd();await delRec(id);if(cur&&cur.id===id)select(DEMO)};
-$('#edPlay').onclick=()=>{const r=ed;closeEd();show('P');select(r)};
+$('#edPlay').onclick=()=>{const r=ed;closeEd();show('P');wake();select(r)};
 
 /* ================= onglets ================= */
 function show(w){$('#vC').hidden=w!=='C';$('#vP').hidden=w!=='P';$('#tabC').setAttribute('aria-selected',w==='C');$('#tabP').setAttribute('aria-selected',w==='P');if(w==='P')resize()}
@@ -451,7 +394,7 @@ $('#crk').oninput=e=>{crackle=+e.target.value};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#vP').hidden&&$('#ov').hidden&&!/INPUT|TEXTAREA|BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();toggleMotor()}});
 const loadImg=s=>new Promise(res=>{if(!s)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=s});
 async function select(rec){
-  if(down){down=false;lifted=true}stopSrc();pos=0;runout=0;cur=rec;buf=null;$('#pick').value=rec.id;
+  if(down){down=false;lifted=true}stopSrc();pos=0;runout=0;cur=rec;buf=null;if(rec.rpm)setSpeed(rec.rpm);$('#pick').value=rec.id;
   $('#npT').textContent=rec.title||'Sans titre';$('#npA').textContent=rec.artist||'Artiste inconnu';$('#tDur').textContent='…';$('#npSrc').textContent='';
   curImg=await loadImg(rec.img);recL=renderRecord();
   try{initAudio();let b=null,own=false;
@@ -468,17 +411,9 @@ $('#aFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   catch(err){$('#npSrc').textContent='Impossible de lire ce fichier audio.'}};
 
 /* ================= démarrage ================= */
-(async()=>{
-  const cl=window.claude;
-  if(cl&&cl.use){
-    const[db,user,sample]=await Promise.all(['db','user','sample'].map(n=>cl.use(n).catch(()=>null)));
-    S.user=user;S.sample=sample;
-    if(db){let can=null;try{can=user?await user.can('data.write'):null}catch(e){}
-      if(can!==false){S.db=db;S.mode='db';try{S.me=user?await user.id():null}catch(e){}
-        $('#mode').textContent='Collection partagée : toutes les personnes invitées en modification la voient et la complètent.';$('#mineWrap').hidden=!S.me;subscribe();return}}
-  }
-  $('#mode').textContent='Collection enregistrée sur cet appareil uniquement.';await loadLocal();
-})();
+S.user=LS('sillon.user')||'Smnchvl';S.token=LS('sillon.token')||'';$('#su').value=S.user;$('#st').value=S.token;
+try{const c=JSON.parse(LS('sillon.cache')||'null');if(c&&c.user===S.user&&Array.isArray(c.list))S.list=c.list}catch(e){}
+render();refresh();
 fillPick();select(DEMO);requestAnimationFrame(frame);
 }
 </script>
