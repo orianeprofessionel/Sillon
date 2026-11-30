@@ -495,7 +495,7 @@ function spUpd(e){const d=e&&e.data;if(!d||!buf||!buf.sp)return;const now=perfor
   if(spTarget>=0&&!d.isPaused&&dur>0)spStep()}
 function spStep(){if(!spC||spTarget<0)return;const now=performance.now();
   if(spTarget<spIdx){spIdx=0;spPrevDur=0;spPrevPos=0;spLast=null;spSkipAt=now;try{spC.loadUri(spUri)}catch(e){}setTimeout(()=>{try{spC.play()}catch(e){}},700);return}
-  if(spTarget>spIdx){if(now-spSkipAt<3500||!spLast||spLast.dur<=0)return;spSkipAt=now;spGuard=0;try{spC.seek(Math.max(0,Math.floor(spLast.dur)-1))}catch(e){}return}
+  if(spTarget>spIdx){if(!spLast||spLast.dur<=0||spLast.pos>=Math.floor(spLast.dur)-1.6||now-spSkipAt<600)return;spSkipAt=now;spGuard=0;try{spC.seek(Math.max(0,Math.floor(spLast.dur)-1))}catch(e){}return}
   const t=spTargetT;spTarget=-1;if(t>1.5){spGuard=now;try{spC.seek(t)}catch(e){}}}
 function spGo(p){if(!spC||!buf||!buf.sp)return;const[i,t]=spAt(p);
   try{if(!spStarted){spStarted=true;spTarget=i;spTargetT=t;spC.play()}
@@ -655,7 +655,7 @@ function drawArm(sh){const G=armGeom(th),{n,ha,hb,u}=G,at=d=>({x:PIV.x+u.x*d,y:P
   g.restore();
   circ(g,PIV.x,PIV.y,50);g.fillStyle=metal(g,PIV.x,PIV.y,40,88);g.fill();circ(g,PIV.x,PIV.y,50);g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;g.stroke();
   circ(g,PIV.x,PIV.y,30);g.fillStyle='#17181a';g.fill();circ(g,PIV.x,PIV.y,16);g.fillStyle=metal(g,PIV.x,PIV.y,45,92);g.fill()}
-function lcdText(){if(!cur)return'---';if(buf&&buf.sp){const i=spAt(pos)[0];return buf.titles[i]?(i+1)+'. '+buf.titles[i]:cur.title||''}if(buf&&buf.yt){const i=ytAt(pos)[0];return(i+1)+'. '+(buf.videos[i].title||'')}return cur.title||''}
+function lcdText(){if(!cur)return'---';if(buf&&buf.sp){if(spTarget>=0&&spTarget!==spIdx)return'» '+(spTarget+1)+'. '+(buf.titles[spTarget]||'');const i=spAt(pos)[0];return buf.titles[i]?(i+1)+'. '+buf.titles[i]:cur.title||''}if(buf&&buf.yt){const i=ytAt(pos)[0];return(i+1)+'. '+(buf.videos[i].title||'')}return cur.title||''}
 function button(b,on,lit,led){const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,on?'#8e9195':'#d7dadd');gr.addColorStop(1,on?'#6f7276':'#9da1a5');
   rr(g,b.x,b.y,b.w,b.h,8);g.fillStyle=gr;g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1.5;g.stroke();
   g.save();circ(g,b.x+16,b.y+16,5.5);g.fillStyle=lit?led:'#3b2b26';if(lit){g.shadowColor=led;g.shadowBlur=14}g.fill();g.restore()}
