@@ -83,6 +83,8 @@ input[type=file]{font:inherit;font-size:14px;color:var(--ink)}
 details.set{margin-top:36px;border-top:1px solid var(--line);padding-top:14px}details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .ytw{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;margin-top:4px}.ytw iframe{width:100%;height:100%;display:block;border:0}
 .trk{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:320px;overflow:auto}.trk button{width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;min-height:40px;font-size:14px}.trk button:hover{background:var(--bg)}.trk li[data-on] button{background:var(--ink);color:var(--bg)}
+.deckcol{position:relative;isolation:isolate}#cv{position:relative}
+.ytw{position:absolute;left:50%;top:12%;width:260px;height:260px;margin:0;transform:translateX(-50%);z-index:-1;pointer-events:none;aspect-ratio:auto}
 </style>
 </head>
 <body>
@@ -117,7 +119,8 @@ details.set{margin-top:36px;border-top:1px solid var(--line);padding-top:14px}de
 
 <section class="view" id="vP" hidden>
   <div class="deckwrap">
-    <div>
+    <div class="deckcol">
+      <div class="ytw" id="ytw" aria-hidden="true"><div id="yt"></div></div>
       <canvas id="cv" aria-label="Platine vinyle interactive"></canvas>
       <div class="ctrl">
         <button class="btn" id="power" aria-pressed="false">Démarrer</button>
@@ -131,7 +134,6 @@ details.set{margin-top:36px;border-top:1px solid var(--line);padding-top:14px}de
       <div class="box now" aria-live="polite"><b id="npT">…</b><span id="npA"></span>
         <div class="time"><span id="tPos">0:00</span><span id="tDur">0:00</span></div><div class="pbar"><i id="prog"></i></div>
         <span class="note" id="npSrc"></span>
-        <div class="ytw" id="ytw" hidden><div id="yt"></div></div>
         <ol class="trk" id="trk"></ol></div>
       <div class="box">
         <label class="f">Disque sur le plateau<select id="pick"></select></label>
@@ -260,7 +262,7 @@ function ytBuf(v){const offsets=[];let t=0;v.forEach(x=>{offsets.push(t);t+=x.du
 let ytP=null,ytReady=null,ytIdx=-1,ytIntent=false,ytSeek=null;
 function ytLoad(){if(ytReady)return ytReady;
   ytReady=new Promise(res=>{const done=p=>res(p);setTimeout(()=>done(ytP),10000);
-    window.onYouTubeIframeAPIReady=()=>{ytP=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},
+    window.onYouTubeIframeAPIReady=()=>{ytP=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,controls:0,disablekb:1},
       events:{onReady:()=>done(ytP),onStateChange:ytState,onError:ytErr}})};
     const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>done(null);document.head.appendChild(s)});
   return ytReady}
@@ -279,7 +281,7 @@ function ytTick(r){if(!buf||!buf.yt)return;const want=down&&!lifted&&!hold&&!arm
   else if(!want&&ytIntent)ytPause();
   if(want&&ytIntent)pos=ytPos()}
 function showTrack(){[...$('#trk').children].forEach((li,i)=>li.toggleAttribute('data-on',buf&&buf.yt&&i===ytAt(pos)[0]))}
-function fillTracks(b){$('#trk').innerHTML=b&&b.yt?b.videos.map((v,i)=>`<li><button data-i="${i}">${esc(v.title||'Morceau '+(i+1))}</button></li>`).join(''):'';$('#ytw').hidden=!(b&&b.yt)}
+function fillTracks(b){$('#trk').innerHTML=b&&b.yt?b.videos.map((v,i)=>`<li><button data-i="${i}">${esc(v.title||'Morceau '+(i+1))}</button></li>`).join(''):''}
 $('#trk').onclick=e=>{const btn=e.target.closest('button');if(!btn||!buf||!buf.yt)return;wake();
   pos=buf.offsets[+btn.dataset.i];motor=true;down=true;lifted=false;runout=0;hold=false;ytIdx=-1;ytSeek=null;ytGo(pos)};
 
