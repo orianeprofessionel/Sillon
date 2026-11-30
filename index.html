@@ -488,14 +488,14 @@ function srcAt(p){return buf&&buf.yt?ytAt(p):spAt(p)}
 function spPosNow(){if(!spLast)return pos;const t=spLast.pos+(!spLast.paused&&spIntent?(performance.now()-spLast.at)/1000:0);
   if(buf.per)return Math.min(t,buf.duration-.05);const i=Math.min(spIdx,buf.n-1),end=(i<buf.n-1?buf.offsets[i+1]:buf.duration)-.05;return Math.min(buf.offsets[i]+t,end)}
 function spUpd(e){const d=e&&e.data;if(!d||!buf||!buf.sp)return;const now=performance.now(),dur=(d.duration||0)/1000,p=(d.position||0)/1000;
-  if(spPrevDur>0&&dur>0&&(Math.abs(dur-spPrevDur)>.3||(p<2.5&&spPrevPos>p+4&&now-spGuard>1500))){spIdx++;if(buf.per)pos=0}
+  if(spPrevDur>0&&dur>0&&(Math.abs(dur-spPrevDur)>.3||(p<2.5&&spPrevPos>p+4&&now-spGuard>1500))){spIdx++;spSkipAt=0;if(buf.per)pos=0}
   if(dur>0)spPrevDur=dur;spPrevPos=p;spLast={pos:p,dur,paused:!!d.isPaused,at:now};
   if(buf.per&&dur>0)buf.duration=dur;
   if(dur>0&&dur<=31&&!spWarned){spWarned=true;$('#npSrc').textContent='Spotify ne joue qu\'un extrait de 30 s. Connecte-toi sur open.spotify.com dans ce navigateur, avec un compte Premium, puis recharge.'}
   if(spTarget>=0&&!d.isPaused&&dur>0)spStep()}
 function spStep(){if(!spC||spTarget<0)return;const now=performance.now();
   if(spTarget<spIdx){spIdx=0;spPrevDur=0;spPrevPos=0;spLast=null;spSkipAt=now;try{spC.loadUri(spUri)}catch(e){}setTimeout(()=>{try{spC.play()}catch(e){}},700);return}
-  if(spTarget>spIdx){if(now-spSkipAt<900||!spLast||spLast.dur<=0)return;spSkipAt=now;spGuard=0;try{spC.seek(Math.max(0,spLast.dur-.4))}catch(e){}return}
+  if(spTarget>spIdx){if(now-spSkipAt<3500||!spLast||spLast.dur<=0)return;spSkipAt=now;spGuard=0;try{spC.seek(Math.max(0,Math.floor(spLast.dur)-1))}catch(e){}return}
   const t=spTargetT;spTarget=-1;if(t>1.5){spGuard=now;try{spC.seek(t)}catch(e){}}}
 function spGo(p){if(!spC||!buf||!buf.sp)return;const[i,t]=spAt(p);
   try{if(!spStarted){spStarted=true;spTarget=i;spTargetT=t;spC.play()}
