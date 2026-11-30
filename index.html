@@ -38,7 +38,17 @@ input[type=file]{font-size:14px;color:var(--ink);max-width:100%}
 /* ===== bac ===== */
 #bac{overflow:hidden}
 .topbar{position:absolute;z-index:20;left:0;right:0;top:0;padding:calc(var(--safe-t) + 12px) 14px 8px;display:flex;align-items:center;gap:10px}
-.np{flex:1;max-width:260px;margin:0 auto;text-align:left}
+.srch{flex:1;display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:999px;background:rgba(14,14,16,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.srch svg{width:20px;height:20px;flex:none;color:var(--mut)}
+.srch input{border:0;background:none;min-height:0;height:100%;padding:0;border-radius:0;font-size:16px;color:var(--ink);outline:none}
+.srch:focus-within{border-color:var(--acc)}
+.pill{flex:none;height:48px;padding:0 16px;border-radius:999px;display:flex;align-items:center;gap:6px;font-weight:600;background:rgba(14,14,16,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.pill svg{width:18px;height:18px}
+.pill.on{border-color:var(--acc);color:#ffb3a6}
+.nprow{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.np{flex:1;text-align:left}
+.rb.sm{width:40px;height:40px}.rb.sm svg{width:18px;height:18px}
+.brow{display:flex;align-items:center;gap:12px}
 .crate{position:absolute;left:10px;right:10px;top:calc(var(--safe-t) + 70px);bottom:calc(var(--safe-b) + 104px);perspective:1100px;perspective-origin:50% 0%;touch-action:none;overflow:hidden;border-radius:6px;
   background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 12%,rgba(0,0,0,0) 88%,rgba(0,0,0,.55)),linear-gradient(180deg,#120b07,#2b1b11 70%,#3a2518);box-shadow:inset 0 0 0 6px #3b2416,inset 0 0 0 7px rgba(255,255,255,.06),inset 0 18px 40px rgba(0,0,0,.7)}
 .crate-in{position:absolute;inset:0;transform-style:preserve-3d}
@@ -50,7 +60,8 @@ input[type=file]{font-size:14px;color:var(--ink);max-width:100%}
 .rec.sel{box-shadow:0 -1px 0 rgba(255,255,255,.12),0 24px 50px rgba(0,0,0,.75)}
 .lip{position:absolute;left:0;right:0;bottom:0;height:58px;z-index:2000;pointer-events:none;border-top:2px solid rgba(255,255,255,.12);box-shadow:0 -14px 26px rgba(0,0,0,.6)}
 .cempty{position:absolute;inset:30% 20px auto;text-align:center;color:var(--mut);z-index:2001}
-.botbar{position:absolute;z-index:20;left:0;right:0;bottom:0;padding:10px 14px calc(var(--safe-b) + 14px);display:flex;align-items:center;gap:12px}
+.botbar{position:absolute;z-index:20;left:0;right:0;bottom:0;padding:10px 14px calc(var(--safe-b) + 14px)}
+#bac.playing .crate{bottom:calc(var(--safe-b) + 154px)}
 .cap{flex:1;text-align:center;line-height:1.25}
 .cap b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cap span{display:block;color:#cfc9c2;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -132,33 +143,39 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 <!-- ================= BAC ================= -->
 <section class="scr wood" id="bac">
   <div class="topbar">
-    <button class="rb" id="menuBtn" aria-label="Chercher, trier, réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-    <button class="lcd np" id="np" hidden><span id="npTxt"></span></button>
-    <button class="rb" id="npPlay" aria-label="Lecture ou pause" hidden><svg viewBox="0 0 24 24" fill="#7dff9b"><path d="M8 5v14l11-7z"/></svg></button>
+    <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input type="search" id="q" placeholder="Chercher un vinyle" aria-label="Chercher un vinyle" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
+    <button class="pill" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Trier</button>
   </div>
   <div class="crate" id="crate"><div class="crate-in" id="crateIn"></div><div class="lip wood"></div><p class="cempty" id="cEmpty" hidden></p></div>
   <div class="botbar">
-    <button class="rb" id="infoBtn" aria-label="Fiche du disque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></button>
-    <div class="cap"><b id="capT">…</b><span id="capA"></span><small id="capN"></small></div>
-    <button class="rb big" id="playBtn" aria-label="Mettre sur la platine"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="nprow" id="nprow" hidden>
+      <button class="lcd np" id="np"><span id="npTxt"></span></button>
+      <button class="rb sm" id="npPlay" aria-label="Lecture ou pause"></button>
+    </div>
+    <div class="brow">
+      <button class="rb" id="infoBtn" aria-label="Fiche du disque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+      <div class="cap"><b id="capT">…</b><span id="capA"></span><small id="capN"></small></div>
+      <button class="rb big" id="playBtn" aria-label="Mettre sur la platine"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
   </div>
 </section>
 
 <!-- ================= MENU ================= -->
 <div class="sheet" id="menu" hidden>
   <div class="sh-in">
-    <div class="sh-h"><b>Collection</b><button class="rb" id="mClose" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <input type="search" id="q" placeholder="Artiste, titre, label, style…" aria-label="Chercher">
+    <div class="sh-h"><b>Trier et filtrer</b><button class="rb" id="mClose" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="row2">
       <select id="genre" aria-label="Genre"><option value="">Tous les genres</option></select>
       <select id="sort" aria-label="Trier"><option value="artist">Artiste A à Z</option><option value="recent">Ajout récent</option><option value="year">Année</option><option value="label">Label</option></select>
     </div>
+    <button class="btn" id="mDone" style="background:#2a2a2e">Voir le bac</button>
     <p class="note" id="stats"></p>
     <p class="note" id="mode"></p>
     <button class="btn on" id="refresh">Actualiser depuis Discogs</button>
     <a class="btn" href="https://www.discogs.com/fr/search/?type=release" target="_blank" rel="noopener">Ajouter un disque sur Discogs</a>
     <details>
-      <summary>Réglages</summary>
+      <summary>Compte Discogs</summary>
       <div style="display:grid;gap:10px">
         <label class="f">Nom d'utilisateur Discogs<input type="text" id="su" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <label class="f">Jeton personnel (si la collection est privée)<input type="password" id="st" autocomplete="off"></label>
@@ -293,7 +310,7 @@ async function tx(store,mode,fn){const d=await idbP;return new Promise((res,rej)
 /* ================= écrans ================= */
 function show(w){['bac','fiche','plat'].forEach(k=>$('#'+k).hidden=k!==w);if(w==='plat'){resize();$('#plat').scrollTop=0}if(w==='bac')requestAnimationFrame(crateRender)}
 function openMenu(){$('#menu').hidden=false}
-$('#menuBtn').onclick=openMenu;$('#mClose').onclick=()=>$('#menu').hidden=true;
+$('#menuBtn').addEventListener('click',openMenu);$('#mDone').onclick=()=>$('#menu').hidden=true;$('#mClose').onclick=()=>$('#menu').hidden=true;
 $('#menu').onclick=e=>{if(e.target.id==='menu')$('#menu').hidden=true};
 
 /* ================= bac ================= */
@@ -305,14 +322,16 @@ function applyFilter(){const q=norm($('#q').value),so=$('#sort').value,ge=$('#ge
   const n=S.all.length,na=new Set(S.all.map(r=>r.artist)).size;$('#stats').textContent=n?`${n} disques · ${na} artistes`+(rows.length!==n?` · ${rows.length} affichés`:''):'';
   const g=$('#genre'),gv=g.value,all=[...new Set(S.all.flatMap(r=>r.genres))].sort((a,b)=>a.localeCompare(b,'fr'));
   g.innerHTML='<option value="">Tous les genres</option>'+all.map(x=>`<option>${esc(x)}</option>`).join('');g.value=all.includes(gv)?gv:'';
+  $('#menuBtn').classList.toggle('on',!!(ge||so!=='artist'));
   nodes.forEach(el=>el.remove());nodes.clear();crateRender()}
-$('#q').oninput=applyFilter;$('#sort').onchange=applyFilter;$('#genre').onchange=applyFilter;
+$('#q').oninput=applyFilter;$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape')e.target.blur()});
+$('#q').addEventListener('pointerdown',e=>e.stopPropagation());$('#sort').onchange=applyFilter;$('#genre').onchange=applyFilter;
 function mkCard(r){const b=document.createElement('div');b.className='rec';b.setAttribute('role','button');b.tabIndex=-1;b.setAttribute('aria-label',(r.artist||'')+' · '+(r.title||''));
   const h=Math.abs(hash(r.id)),f=frontOf(r);
   b.innerHTML=(f?`<img src="${esc(f)}" alt="" loading="lazy" decoding="async" draggable="false">`:`<span class="noimg">${esc(r.title||'')}</span>`)+
     `<span class="tag" style="left:${3+h%40}%;transform:rotate(${((h>>3)%7-3)*.7}deg)">${esc(r.artist||r.title||'')}</span>`;return b}
 function crateRender(){const n=S.list.length;$('#cEmpty').hidden=!!n;
-  $('#cEmpty').textContent=S.all.length?'Aucun disque ne correspond. Change la recherche dans le menu.':busy?'Chargement de la collection…':'Aucun disque.';
+  $('#cEmpty').textContent=S.all.length?($('#q').value.trim()?'Aucun vinyle ne correspond à « '+$('#q').value.trim()+' ».':'Aucun vinyle pour ce genre.'):busy?'Chargement de la collection…':'Aucun disque.';
   const r0=S.list[S.idx];$('#capT').textContent=r0?r0.title||'Sans titre':(busy?'Chargement…':'');$('#capA').textContent=r0?[r0.artist,r0.year].filter(Boolean).join(' · '):'';$('#capN').textContent=n?(S.idx+1)+' / '+n:'';
   const Wc=crate.clientWidth,Hc=crate.clientHeight;if(!Wc||!n)return;
   const size=Math.round(Math.min(Wc*.84,Hc*.6,430)),base=Hc-size-Math.round(Hc*.1),gap=clamp((base-10)/13,11,30);
@@ -574,7 +593,7 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;const target=motor
   if(!armDrag){if(down&&!lifted&&buf)th=thetaFor(ROUT-pos/buf.duration*(ROUT-RIN));else if(!down){th+=(TH_REST-th)*Math.min(1,4*dt);if(Math.abs(th-TH_REST)<.002){th=TH_REST;lifted=false}}}
   if(!$('#plat').hidden)draw();ui();requestAnimationFrame(frame)}
 function ui(){const p=Math.floor(pos);if(p!==uiPos){uiPos=p;$('#tPos').textContent=fmt(pos);$('#prog').style.width=(buf?clamp(pos/buf.duration,0,1)*100:0)+'%';showTrack()}
-  const live=!!(cur&&!cur.demo&&buf);$('#np').hidden=!live;$('#npPlay').hidden=!live;
+  const live=!!(cur&&!cur.demo&&buf);if($('#nprow').hidden===live){$('#nprow').hidden=!live;$('#bac').classList.toggle('playing',live);crateRender()}
   if(live){const t=lcdText();if($('#npTxt').textContent!==t)$('#npTxt').textContent=t;const on=motor&&down;if($('#npPlay').dataset.on!==String(on)){$('#npPlay').dataset.on=on;
     $('#npPlay').innerHTML=on?'<svg viewBox="0 0 24 24" fill="#7dff9b"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24" fill="#7dff9b"><path d="M8 5v14l11-7z"/></svg>'}}}
 const pt=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}};
